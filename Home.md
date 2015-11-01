@@ -34,35 +34,36 @@ alert icmp any any -> any any (content:"|ff|"; replace:"1"; sid:1000004;)
 which means for any packet with signature ff, tag it with “tag” 1.
 
 Step 3: set NFqueue
-'''
+```
 iptables -i eth0 -t nat -I PREROUTING -j NFQUEUE --queue-num 1
 iptables -i eth0 -I FORWARD -j NFQUEUE --queue-num 1
-'''
+```
 
 Step 4: run snort
-'''
+```
 snort -Q --daq nfq --daq-var device=eth0 --daq-var queue=1 -c /etc/snort/ftag_snort.conf
-'''
+```
 
 Please use the squid code in repository:
 [https://github.com/network-policy-tester/flowtags/tree/master/flowtags_extended_middleboxes](https://github.com/network-policy-tester/flowtags/tree/master/flowtags_extended_middleboxes)
 
 #### 2. squid
 Step 1: configure squid
-'''
+```
 more /usr/local/squid/sbin/flowtag.conf
 controller 192.168.123.201
-'''
+```
 
 Step 2: run squid
-'''
+```
 cd /usr/local/squid/sbin/
 perl restart.pl
 ps ­ef | grep ­i squid
-'''
+```
 
 #### 3. iptables
 To tag the packets with tag "1", run the following command:
-'''
+
+```
 iptables -i eth0 -I FORWARD -j TOS --set 0x01
-'''
+```
